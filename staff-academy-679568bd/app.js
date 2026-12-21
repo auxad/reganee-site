@@ -1,4 +1,4 @@
-/* Café Reganée staff academy (preview). Nothing is sent anywhere: the signature and progress stay in this browser. */
+/* Café Reganée staff academy. Progress stays in this browser; on the live page the sign-up and documents go to the private staff register. */
 (() => {
 "use strict";
 const KEY = "rga-v1";
@@ -62,7 +62,7 @@ function gate() {
    <div class="nda" tabindex="0" aria-label="Agreement text">${NDA}</div>
    <form id="sign" novalidate>
     <label for="sn">${L("Your full name","Aap ka poora naam")}</label><input id="sn" autocomplete="name">
-    <label for="se">${L("Your email","Aap ka email")}</label><input id="se" type="email" inputmode="email" autocomplete="email">
+    <label for="se">${L("Your email (if you have one)","Aap ka email (agar hai)")}</label><input id="se" type="email" inputmode="email" autocomplete="email">
     <label for="sfn">${L("Father's name","Walid ka naam")}</label><input id="sfn" autocomplete="off">
     <div class="two"><div><label for="sph">${L("Mobile number","Mobile number")}</label><input id="sph" type="tel" inputmode="tel" placeholder="03xx xxxxxxx"></div>
      <div><label for="sjd">${L("Joining date","Joining ki tareekh")}</label><input id="sjd" type="date"></div></div>
@@ -99,7 +99,7 @@ let sending = false;
 function sign(ev) {
   const v = id => ($(id).value || "").trim();
   const n = v("#sn"), m = v("#se"), fn = v("#sfn"), ph = v("#sph"), jd = v("#sjd"), ad = v("#sad"), b = v("#sb"), r = v("#sr"), a = $("#sa").checked;
-  const err = n.length < 3 ? L("Type your full name.","Apna poora naam likhein.") : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m) ? L("Type your email address.","Apna email address likhein.") : fn.length < 3 ? L("Type your father's name.","Walid ka naam likhein.") : !/^[+]?[0-9][0-9 -]{8,15}$/.test(ph) ? L("Type your mobile number.","Apna mobile number likhein.") : !jd ? L("Choose your joining date.","Joining ki tareekh chunein.") : ad.length < 8 ? L("Type your home address.","Ghar ka pata likhein.") : !b ? L("Choose where you work.","Kahan kaam karte hain, chunein.") : !r ? L("Choose your role.","Apna kaam chunein.") : !a ? L("Tick the box to agree.","Ittefaq ke liye box tick karein.") : "";
+  const err = n.length < 3 ? L("Type your full name.","Apna poora naam likhein.") : m && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m) ? L("Check your email address, or leave it empty.","Email address check karein, ya khaali chhor dein.") : fn.length < 3 ? L("Type your father's name.","Walid ka naam likhein.") : !/^[+]?[0-9][0-9 -]{8,15}$/.test(ph) ? L("Type your mobile number.","Apna mobile number likhein.") : !jd ? L("Choose your joining date.","Joining ki tareekh chunein.") : ad.length < 8 ? L("Type your home address.","Ghar ka pata likhein.") : !b ? L("Choose where you work.","Kahan kaam karte hain, chunein.") : !r ? L("Choose your role.","Apna kaam chunein.") : !a ? L("Tick the box to agree.","Ittefaq ke liye box tick karein.") : "";
   $("#serr").textContent = err;
   if (err || sending) { if (ev && ev.preventDefault) ev.preventDefault(); return; }
   const at = new Date(), p2 = x => String(x).padStart(2, "0");
@@ -151,7 +151,7 @@ function receipt() {
    <p class="rk">${L("Signed","Sign ho gaya")}</p>
    <dl><dt>${L("Name","Naam")}</dt><dd>${esc(s.name)}</dd><dt>${L("Works at","Kaam ki jagah")}</dt><dd>${esc(s.branch)}</dd><dt>${L("Role","Kaam")}</dt><dd>${esc(s.role)}</dd>
    <dt>${L("Signed at","Waqt")}</dt><dd>${new Date(s.at).toLocaleString("en-PK")}</dd><dt>${L("Receipt","Receipt")}</dt><dd class="code">${esc(s.code)}</dd></dl>
-   <p class="small">${LIVE() && s.sent === false ? L("Your sign-up was sent, but the register didn't confirm it in time. Take a screenshot of this receipt and show it to your supervisor.","Aap ka sign-up bhej diya gaya, lekin register ne waqt par confirm nahi kiya. Is receipt ka screenshot lein aur supervisor ko dikhayen.") : LIVE() ? L("Your details are in the staff register. Show this receipt to your supervisor.","Aap ki details staff register mein hain. Yeh receipt supervisor ko dikhayen.") : L("In the live version this also adds your row to the staff register.","Live version mein yeh staff register mein aap ki row bhi daal dega.")}</p>
+   <p class="small">${LIVE() && s.sent === false ? L("Your sign-up was sent, but the register didn't confirm it in time. Write down your receipt code and show this screen to your supervisor.","Aap ka sign-up bhej diya gaya, lekin register ne waqt par confirm nahi kiya. Apna receipt code likh lein aur yeh screen supervisor ko dikhayen.") : LIVE() ? L("Your details are in the staff register. Show this receipt to your supervisor.","Aap ki details staff register mein hain. Yeh receipt supervisor ko dikhayen.") : L("In the live version this also adds your row to the staff register.","Live version mein yeh staff register mein aap ki row bhi daal dega.")}</p>
    <button class="btn main" id="go" type="button">${L("Next: your documents","Agla: aap ke documents")}</button></div></div>`;
   $("#go").onclick = docs;
 }
@@ -315,18 +315,18 @@ function bindSteps(m) {
   m.seq.forEach((q, qi) => {
     const box = $("#sq" + qi);
     const draw = () => {
-      const order = shuffle(q.s.map((t, i) => i)); let next = 0, miss = 0;
+      const order = shuffle(q.s.map((t, i) => i)); let next = 0, miss = 0, here = 0;
       box.innerHTML = `<h3>${q.t}${s.seq.includes(qi) ? ' <span class="okt">\u2713</span>' : ""}</h3><ol class="done"></ol><div class="opts">${order.map(i => `<button type="button" data-i="${i}">${q.s[i]}</button>`).join("")}</div><p class="fb" aria-live="polite"></p>`;
       box.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
         const i = +b.dataset.i;
         if (i === next) {
-          next++; b.remove(); box.querySelector(".done").insertAdjacentHTML("beforeend", `<li>${q.s[i]}</li>`); box.querySelector(".fb").textContent = "";
+          next++; here = 0; b.remove(); box.querySelectorAll(".opts .hint").forEach(x => x.classList.remove("hint")); box.querySelector(".done").insertAdjacentHTML("beforeend", `<li>${q.s[i]}</li>`); box.querySelector(".fb").textContent = "";
           if (next === q.s.length) {
             if (!s.seq.includes(qi)) { s.seq.push(qi); save(); head(m, "steps"); }
             box.querySelector(".fb").innerHTML = `<b class="okt">${miss ? L(`Done, with ${miss} wrong tap${miss > 1 ? "s" : ""}.`, `Ho gaya, ${miss} ghalat tap.`) : L("Perfect order.","Bilkul sahi tarteeb.")}</b> <button class="btn sm" type="button">${L("Shuffle again","Phir se")}</button>`;
             box.querySelector(".fb button").onclick = draw;
           }
-        } else { miss++; b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); box.querySelector(".fb").textContent = L(`Not that one yet. What comes ${next ? `after \u201c${strip(q.s[next - 1])}\u201d` : "first"}?`, "Abhi yeh nahi. Pehle kya aata hai?"); }
+        } else { miss++; here++; b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); if (here >= 2) { const h = box.querySelector(`.opts button[data-i="${next}"]`); if (h) h.classList.add("hint"); box.querySelector(".fb").textContent = L("Hint: the highlighted step comes next.", "Ishara: roshan wala qadam agla hai."); } else box.querySelector(".fb").textContent = L(`Not that one yet. What comes ${next ? `after \u201c${strip(q.s[next - 1])}\u201d` : "first"}?`, next ? `Abhi yeh nahi. \u201c${strip(q.s[next - 1])}\u201d ke baad kya aata hai?` : "Abhi yeh nahi. Sab se pehle kya aata hai?"); }
       });
     };
     draw();
