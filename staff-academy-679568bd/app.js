@@ -87,6 +87,11 @@ function gate() {
   } else sf.addEventListener("submit", ev => { ev.preventDefault(); sign(ev); });
 }
 const SHEET = "https://script.google.com/macros/s/AKfycbzW6vOO_mt7eeUuFTiOqwhuBHdi9Vg50h5eFgX8e1ZSEv1ulkLwvVOEnA_QWE334LNwLg/exec";
+const post = (body, ms) => {
+  const c = typeof AbortController === "function" ? new AbortController() : null;
+  const t = setTimeout(() => { if (c) c.abort(); }, ms);
+  return fetch(SHEET, {method: "POST", body, signal: c ? c.signal : undefined}).then(res => res.text()).then(x => { clearTimeout(t); return x.trim(); }, e => { clearTimeout(t); throw e; });
+};
 const LIVE = () => !!document.getElementById("ndaform") || !!window.ACADEMY_DIRECT;
 const when = iso => new Date(iso).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"});
 const keep = p => ({name: p.name, email: p.email, join: p.join, branch: p.branch, role: p.role, at: p.at, code: p.code});
@@ -123,11 +128,18 @@ function sign(ev) {
     sending = true; S.pending = rec; save();
     $("#serr").textContent = L("Saving your sign-up…","Aap ka sign-up save ho raha hai…");
     const btn = $("#sign button[type=submit]"); if (btn) btn.disabled = true;
-    fetch(SHEET, {method: "POST", body: new URLSearchParams({at: when(rec.at), code, name: n, father: fn, email: m, mobile: ph, address: ad, join: jd, branch: b, role: r})})
-      .then(res => res.text()).then(t => {
-        if (t.trim() !== "ok") throw new Error(t);
-        S.sign = Object.assign(keep(rec), {sent: true}); delete S.pending; sending = false; save(); receipt();
-      }).catch(() => { sending = false; if (btn) btn.disabled = false; $("#serr").textContent = L("Your sign-up could not be saved. Check your internet and tap Sign again.","Sign-up save nahi hua. Internet check karein aur dobara Sign dabayen."); });
+    const params = new URLSearchParams({at: when(rec.at), code, name: n, father: fn, email: m, mobile: ph, address: ad, join: jd, branch: b, role: r});
+    const slow = setTimeout(() => { if (sending) $("#serr").textContent = L("Still saving. This can take a few seconds…","Abhi save ho raha hai. Chand second lag sakte hain…"); }, 5000);
+    let finished = false;
+    const done = sent => { if (finished) return; finished = true; clearTimeout(slow); S.sign = Object.assign(keep(rec), {sent}); delete S.pending; sending = false; save(); receipt(); };
+    post(params, 15000).then(t => {
+      if (t === "ok") return done(true);
+      if (t === "no") { finished = true; clearTimeout(slow); sending = false; if (btn) btn.disabled = false; $("#serr").textContent = L("The register didn't accept these details. Check them and tap Sign again.","Register ne yeh details qubool nahi kin. Check karke dobara Sign dabayen."); return; }
+      throw new Error(t);
+    }).catch(() => {
+      try { if (navigator.sendBeacon) navigator.sendBeacon(SHEET, params); } catch (e) {}
+      done(false);
+    });
     return;
   }
   S.sign = keep(rec); save(); receipt();
@@ -139,7 +151,7 @@ function receipt() {
    <p class="rk">${L("Signed","Sign ho gaya")}</p>
    <dl><dt>${L("Name","Naam")}</dt><dd>${esc(s.name)}</dd><dt>${L("Works at","Kaam ki jagah")}</dt><dd>${esc(s.branch)}</dd><dt>${L("Role","Kaam")}</dt><dd>${esc(s.role)}</dd>
    <dt>${L("Signed at","Waqt")}</dt><dd>${new Date(s.at).toLocaleString("en-PK")}</dd><dt>${L("Receipt","Receipt")}</dt><dd class="code">${esc(s.code)}</dd></dl>
-   <p class="small">${LIVE() ? L("Your details are in the staff register. Show this receipt to your supervisor.","Aap ki details staff register mein hain. Yeh receipt supervisor ko dikhayen.") : L("In the live version this also adds your row to the staff register.","Live version mein yeh staff register mein aap ki row bhi daal dega.")}</p>
+   <p class="small">${LIVE() && s.sent === false ? L("Your sign-up was sent, but the register didn't confirm it in time. Take a screenshot of this receipt and show it to your supervisor.","Aap ka sign-up bhej diya gaya, lekin register ne waqt par confirm nahi kiya. Is receipt ka screenshot lein aur supervisor ko dikhayen.") : LIVE() ? L("Your details are in the staff register. Show this receipt to your supervisor.","Aap ki details staff register mein hain. Yeh receipt supervisor ko dikhayen.") : L("In the live version this also adds your row to the staff register.","Live version mein yeh staff register mein aap ki row bhi daal dega.")}</p>
    <button class="btn main" id="go" type="button">${L("Next: your documents","Agla: aap ke documents")}</button></div></div>`;
   $("#go").onclick = docs;
 }
@@ -155,8 +167,7 @@ async function upload(f, k) {
   try {
     const small = await shrink(f), buf = small ? small.buf : await f.arrayBuffer(); if (small) mime = small.mime;
     if (buf.byteLength > 6e6) return "big";
-    const res = await fetch(SHEET, {method: "POST", body: new URLSearchParams({code: S.sign.code, doc: k, mime, data: b64(buf)})});
-    return (await res.text()).trim();
+    return await post(new URLSearchParams({code: S.sign.code, doc: k, mime, data: b64(buf)}), 60000);
   } catch (e) { return "net"; }
 }
 function docs() {
