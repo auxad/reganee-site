@@ -105,7 +105,7 @@ function flush() {
 function track(m, right, total, pass, wrong, at) {
   if (!window.ACADEMY_DIRECT || !S.sign) return;
   const P = path(), key = m.id + "|" + at; S.out = S.out || [];
-  if (!S.out.some(x => x.key === key)) S.out.push({key, p: {kind: "progress", code: S.sign.code, name: S.sign.name, role: S.sign.role, station: m.n[0], sid: m.id, score: right, total, pass: pass ? "yes" : "no", wrong: wrong.map(q => strip(q.q)).join(" | "), at: when(at), atiso: at, path: P.length, done: P.filter(passed).length, passed: P.filter(passed).map(id => byId(id).n[0]).join(", ")}});
+  if (!S.out.some(x => x.key === key)) S.out.push({key, p: {kind: "progress", code: S.sign.code, name: S.sign.name, role: S.sign.role, station: m.n[0], mod: m.id, score: right, total, pass: pass ? "yes" : "no", wrong: wrong.map(q => strip(q.q)).join(" | "), at: when(at), atiso: at, path: P.length, done: P.filter(passed).length, passed: P.filter(passed).map(id => byId(id).n[0]).join(", ")}});
   save(); flush();
 }
 function backfill() {
