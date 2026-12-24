@@ -102,16 +102,21 @@ function flush() {
   flushing = true; const r = S.out[0];
   post(new URLSearchParams(r.p), 20000).then(t => { flushing = false; if (t === "ok" || t === "no") { S.out = S.out.filter(x => x.key !== r.key); save(); if (t === "ok") flush(); } }, () => { flushing = false; });
 }
-function track(m, right, total, pass, wrong, at) {
+function track(m, right, total, pass, wrong, at, asked, tries) {
   if (!window.ACADEMY_DIRECT || !S.sign) return;
   const P = path(), key = m.id + "|" + at; S.out = S.out || [];
-  if (!S.out.some(x => x.key === key)) S.out.push({key, p: {kind: "progress", code: S.sign.code, name: S.sign.name, role: S.sign.role, station: m.n[0], mod: m.id, score: right, total, pass: pass ? "yes" : "no", wrong: wrong.map(q => strip(q.q)).join(" | "), at: when(at), atiso: at, path: P.length, done: P.filter(passed).length, passed: P.filter(passed).map(id => byId(id).n[0]).join(", ")}});
+  if (!S.out.some(x => x.key === key)) S.out.push({key, p: {kind: "progress", code: S.sign.code, name: S.sign.name, role: S.sign.role, station: m.n[0], mod: m.id, score: right, total, pass: pass ? "yes" : "no", wrong: wrong.map(q => strip(q.q)).join(" | "), asked: (asked || []).map(q => strip(q.q)).join(" | "), tries: tries || "", ...practice(m), at: when(at), atiso: at, path: P.length, done: P.filter(passed).length, passed: P.filter(passed).map(id => byId(id).n[0]).join(", ")}});
   save(); flush();
+}
+function practice(m) {
+  const s = MS(m.id), sm = s.stepMiss || {}, done = Object.keys(sm);
+  const sc = Object.values(s.sc || {});
+  return {steps: done.length ? done.reduce((a, k) => a + sm[k], 0) + " wrong taps in " + done.length + "/" + m.seq.length + " games" : "", sit: sc.length ? sc.filter(x => !x).length + " of " + sc.length + " wrong" : ""};
 }
 function backfill() {
   if (!window.ACADEMY_DIRECT || !S.sign || S.bf) return;
   S.bf = 1; save();
-  ALL.forEach(m => { const q = S.mods[m.id] && S.mods[m.id].quiz; if (q && q.at) track(m, q.best || 0, m.quiz.length, !!q.pass, [], q.at); });
+  ALL.forEach(m => { const q = S.mods[m.id] && S.mods[m.id].quiz; if (q && q.at) track(m, q.best || 0, m.quiz.length, !!q.pass, [], q.at, [], q.tries || ""); });
 }
 let sending = false;
 function sign(ev) {
@@ -340,6 +345,7 @@ function bindSteps(m) {
         if (i === next) {
           next++; here = 0; b.remove(); box.querySelectorAll(".opts .hint").forEach(x => x.classList.remove("hint")); box.querySelector(".done").insertAdjacentHTML("beforeend", `<li>${q.s[i]}</li>`); box.querySelector(".fb").textContent = "";
           if (next === q.s.length) {
+            s.stepMiss = s.stepMiss || {}; if (!(qi in s.stepMiss)) { s.stepMiss[qi] = miss; save(); }
             if (!s.seq.includes(qi)) { s.seq.push(qi); save(); head(m, "steps"); }
             box.querySelector(".fb").innerHTML = `<b class="okt">${miss ? L(`Done, with ${miss} wrong tap${miss > 1 ? "s" : ""}.`, `Ho gaya, ${miss} ghalat tap.`) : L("Perfect order.","Bilkul sahi tarteeb.")}</b> <button class="btn sm" type="button">${L("Shuffle again","Phir se")}</button>`;
             box.querySelector(".fb button").onclick = draw;
@@ -397,7 +403,7 @@ function bindCheck(m) {
   const draw = () => {
     if (i >= Q.length) {
       const need = Math.ceil(Q.length * .8), pass = right >= need;
-      s.quiz = {best: Math.max(right, (s.quiz && s.quiz.best) || 0), pass: pass || !!(s.quiz && s.quiz.pass), at: new Date().toISOString()}; save(); track(m, right, Q.length, pass, wrong, s.quiz.at);
+      const tries = ((s.quiz && s.quiz.tries) || 0) + 1; s.quiz = {best: Math.max(right, (s.quiz && s.quiz.best) || 0), pass: pass || !!(s.quiz && s.quiz.pass), at: new Date().toISOString(), tries}; save(); track(m, right, Q.length, pass, wrong, s.quiz.at, Q, tries);
       head(m, "check");
       const rev = wrong.length ? `<div class="review"><b>${L("To go over","Dobara dekhein")}</b>${wrong.map(q => `<div>${q.q}<br><b>${q.o[q.a]}</b></div>`).join("")}</div>` : "";
       box.innerHTML = pass ? cert(m, right, Q.length) + rev : `<div class="res"><p class="big">${right}/${Q.length}</p><h3>${L("Nearly there","Qareeb hain")}</h3><p>${L(`You need ${need}.`, `${need} chahiye.`)}</p>${rev}<a class="btn" href="#m/${m.id}/learn">${L("Back to the cards","Cards par wapas")}</a><button class="btn main" type="button" id="re">${L("Try again","Dobara")}</button></div>`;
