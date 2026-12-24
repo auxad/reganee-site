@@ -95,6 +95,24 @@ const post = (body, ms) => {
 const LIVE = () => !!document.getElementById("ndaform") || !!window.ACADEMY_DIRECT;
 const when = iso => new Date(iso).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"});
 const keep = p => ({name: p.name, email: p.email, join: p.join, branch: p.branch, role: p.role, at: p.at, code: p.code});
+/* ---------- training results to the staff register ---------- */
+let flushing = false;
+function flush() {
+  if (!window.ACADEMY_DIRECT || flushing || !S.sign || !(S.out || []).length) return;
+  flushing = true; const r = S.out[0];
+  post(new URLSearchParams(r.p), 20000).then(t => { flushing = false; if (t === "ok" || t === "no") { S.out = S.out.filter(x => x.key !== r.key); save(); if (t === "ok") flush(); } }, () => { flushing = false; });
+}
+function track(m, right, total, pass, wrong, at) {
+  if (!window.ACADEMY_DIRECT || !S.sign) return;
+  const P = path(), key = m.id + "|" + at; S.out = S.out || [];
+  if (!S.out.some(x => x.key === key)) S.out.push({key, p: {kind: "progress", code: S.sign.code, name: S.sign.name, role: S.sign.role, station: m.n[0], sid: m.id, score: right, total, pass: pass ? "yes" : "no", wrong: wrong.map(q => strip(q.q)).join(" | "), at: when(at), atiso: at, path: P.length, done: P.filter(passed).length, passed: P.filter(passed).map(id => byId(id).n[0]).join(", ")}});
+  save(); flush();
+}
+function backfill() {
+  if (!window.ACADEMY_DIRECT || !S.sign || S.bf) return;
+  S.bf = 1; save();
+  ALL.forEach(m => { const q = S.mods[m.id] && S.mods[m.id].quiz; if (q && q.at) track(m, q.best || 0, m.quiz.length, !!q.pass, [], q.at); });
+}
 let sending = false;
 function sign(ev) {
   const v = id => ($(id).value || "").trim();
@@ -247,7 +265,7 @@ function home() {
     const w = e.target.value.trim().toLowerCase().split(/\s+/).filter(x => x.length > 1);
     $("#hits").innerHTML = !w.length ? "" : (IDX.filter(x => w.every(k => x.t.includes(k))).slice(0, 8).map(x => `<button class="hit" type="button" data-m="${x.m.id}" data-i="${x.i}"><b>${x.c.h}</b><span>${T(x.m.n)} · ${x.c.t}</span></button>`).join("") || `<p class="small">${L("Nothing found. Try another word.","Kuch nahi mila. Koi aur lafz.")}</p>`);
     $$("#hits .hit").forEach(b => b.onclick = () => { openCard = +b.dataset.i; location.hash = `#m/${b.dataset.m}/learn`; });
-  };
+  };  backfill(); flush();
 }
 
 /* ---------- module views ---------- */
@@ -379,7 +397,7 @@ function bindCheck(m) {
   const draw = () => {
     if (i >= Q.length) {
       const need = Math.ceil(Q.length * .8), pass = right >= need;
-      s.quiz = {best: Math.max(right, (s.quiz && s.quiz.best) || 0), pass: pass || !!(s.quiz && s.quiz.pass), at: new Date().toISOString()}; save();
+      s.quiz = {best: Math.max(right, (s.quiz && s.quiz.best) || 0), pass: pass || !!(s.quiz && s.quiz.pass), at: new Date().toISOString()}; save(); track(m, right, Q.length, pass, wrong, s.quiz.at);
       head(m, "check");
       const rev = wrong.length ? `<div class="review"><b>${L("To go over","Dobara dekhein")}</b>${wrong.map(q => `<div>${q.q}<br><b>${q.o[q.a]}</b></div>`).join("")}</div>` : "";
       box.innerHTML = pass ? cert(m, right, Q.length) + rev : `<div class="res"><p class="big">${right}/${Q.length}</p><h3>${L("Nearly there","Qareeb hain")}</h3><p>${L(`You need ${need}.`, `${need} chahiye.`)}</p>${rev}<a class="btn" href="#m/${m.id}/learn">${L("Back to the cards","Cards par wapas")}</a><button class="btn main" type="button" id="re">${L("Try again","Dobara")}</button></div>`;
