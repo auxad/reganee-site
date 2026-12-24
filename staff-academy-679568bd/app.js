@@ -12,7 +12,7 @@ const L = (en, ur) => S.lang === "ur" && ur ? ur : en;
 const T = a => Array.isArray(a) ? L(a[0], a[1]) : a;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const strip = s => String(s).replace(/<[^>]+>/g, "");
-const CHEESE_URL = "https://khaasfoods.pk/pages/cheese-station-acdffe2c";
+const CHEESE_URL = "/cheese-training-7c2e91d4/";
 const ALL = MODS;
 const OLDROLE = {"Cheese station": "Island counter (bakery, ice cream, cheese)", "Island counter (bakery, ice cream)": "Island counter (bakery, ice cream, cheese)"};
 const byId = id => ALL.find(m => m.id === id);

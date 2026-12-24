@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khaas staff guide</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;500;600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ec,#1a120c);--panel:light-dark(#fffdf8,#24190f);--soft:light-dark(#f4e9d4,#2e2116);
+--ink:light-dark(#2b1b12,#f6ecdc);--mute:light-dark(#6d5a4b,#c9b59c);--line:light-dark(#e6d8bf,#3d2d1f);
+--red:light-dark(#9c2b1f,#e0705f);--redbg:#9c2b1f;--gold:light-dark(#9a6f2c,#d9ad62);--tap:#e8432f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Antonio,"Arial Narrow",sans-serif;font-weight:500;line-height:1.05;margin:0 0 .4em;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(40px,8vw,64px);font-weight:300}
+h2{font-size:clamp(32px,5.5vw,48px);font-weight:300}
+h3{font-size:24px}
+p{margin:0 0 .8em}
+a{color:var(--red)}
+.band{padding:clamp(36px,6vw,80px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);max-width:60ch}
+.alt{background:var(--soft)}
+
+/* top */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+.top a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
+.top a:hover,.top a:focus-visible{border-color:var(--red);color:var(--red)}
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}
+.hero .pic{border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(80,40,10,.45)}
+.hero .pic img{width:100%;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-2%)}}
+.brand{font-family:Antonio,sans-serif;font-size:20px;color:var(--red);font-weight:600;margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600}
+.pill b{color:var(--red)}
+
+/* phone player */
+.player{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:start;margin-top:28px}
+@media(min-width:820px){.player{grid-template-columns:320px minmax(0,1fr)}}
+.phone{position:relative;width:min(300px,82vw);margin:0 auto;aspect-ratio:486/900;border-radius:40px;padding:10px;background:#1d1410;box-shadow:0 40px 70px -30px rgba(60,25,5,.55),inset 0 0 0 2px #3a2a20}
+.screen{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#fbf6ec}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,transform .6s ease;transform:scale(1.03)}
+.screen img.on{opacity:1;transform:none}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;transition:left .5s ease,top .5s ease}
+.tap::before,.tap::after{content:"";position:absolute;inset:0;border-radius:50%}
+.tap::before{background:color-mix(in srgb,var(--tap) 55%,transparent);border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:press 1.6s ease-in-out infinite}
+.tap::after{border:3px solid var(--tap);animation:ring 1.6s ease-out infinite}
+@keyframes press{0%,100%{transform:scale(1)}40%{transform:scale(.72)}}
+@keyframes ring{0%,35%{transform:scale(.6);opacity:0}45%{opacity:1}100%{transform:scale(1.9);opacity:0}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);cursor:pointer;min-height:44px;transition:background .3s,border-color .3s,transform .3s}
+.steps button::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft);font-weight:700;color:var(--red)}
+.steps button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.steps b{display:block;font-size:17px}
+.steps span{color:var(--mute);font-size:15px}
+.steps li.on button{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--panel));transform:translateX(4px)}
+.steps li.on button::before{background:var(--redbg);color:#fff}
+.ctrl{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.ctrl button{min-width:44px;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Figtree,sans-serif;padding:0 16px;cursor:pointer}
+.ctrl button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px;width:min(300px,82vw);margin-inline:auto}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+
+/* cards */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}
+.card .big{font-family:Antonio,sans-serif;font-size:44px;line-height:1;color:var(--red);font-weight:500}
+.card ul{padding-left:20px;margin:.6em 0 0}
+.card li{margin:.3em 0}
+.store{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.store:first-of-type{border-top:0}
+.store span{color:var(--mute);font-size:15px}
+
+/* tiers */
+.tiers{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:28px}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.tier:nth-child(2){animation-delay:.12s}.tier:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.tier .ph{aspect-ratio:16/10;overflow:hidden;background:var(--soft)}
+.tier .ph img{width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform .8s}
+.tier:hover .ph img{transform:scale(1.05)}
+.tier .in{padding:22px 24px 26px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tier .price{font-family:Antonio,sans-serif;font-size:42px;line-height:1;font-weight:500}
+.tier .price small{font:500 16px Figtree,sans-serif;color:var(--mute)}
+.tier .hook{color:var(--gold);font-weight:700}
+.tier ul{padding:0;margin:10px 0 0;list-style:none;display:grid;gap:8px}
+.tier li{padding-left:28px;position:relative}
+.tier li::before{content:"";position:absolute;left:0;top:.35em;width:16px;height:16px;border-radius:50%;background:var(--redbg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+.tier .for{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);font-size:15px;color:var(--mute)}
+.tier .for b{color:var(--ink)}
+.tier.pick{border:2px solid var(--red);box-shadow:0 24px 50px -30px color-mix(in srgb,var(--red) 70%,transparent)}
+.chooser{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chooser button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.chooser button[aria-pressed=true]{background:var(--redbg);color:#fff;border-color:var(--redbg)}
+.chooser button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+
+/* meter */
+.meter{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}
+.meter label{font-weight:700;display:block;margin-bottom:8px}
+.meter input[type=range]{width:100%;accent-color:#9c2b1f;height:44px}
+.rungs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.rung{border-radius:14px;padding:12px;background:var(--soft);text-align:center;transition:background .3s,color .3s,transform .3s}
+.rung b{display:block;font-family:Antonio,sans-serif;font-size:30px;font-weight:500;line-height:1}
+.rung span{font-size:13px}
+.rung.on{background:var(--redbg);color:#fff;transform:translateY(-4px)}
+.out{font-size:18px;margin-top:14px}
+.out b{color:var(--red)}
+
+/* gallery */
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;margin-top:24px}
+.gal figure{flex:0 0 min(270px,74vw);scroll-snap-align:start;margin:0}
+.gal img{border-radius:22px;border:1px solid var(--line);box-shadow:0 20px 40px -28px rgba(60,25,5,.5)}
+.gal figcaption{margin-top:10px;font-size:15px;color:var(--mute)}
+.gal figcaption b{color:var(--ink);display:block;font-size:16px}
+
+/* points */
+.earn{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:24px}
+.earn div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.earn b{display:block;font-family:Antonio,sans-serif;font-size:36px;font-weight:500;color:var(--red);line-height:1.1}
+.rw{display:grid;gap:10px;margin-top:24px}
+.rw .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;align-items:center}
+.rw .track{background:var(--panel);border:1px solid var(--line);border-radius:99px;height:38px;overflow:hidden}
+.rw .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#b8893a,#9c2b1f);display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;width:var(--w);animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+.rw .lab b{display:block}.rw .lab span{font-size:13px;color:var(--mute)}
+.calc{margin-top:26px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:end}
+.calc label{font-weight:700;display:block;margin-bottom:6px}
+.calc input[type=number]{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+.calc input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.calc .res{font-family:Antonio,sans-serif;font-size:40px;color:var(--red);line-height:1}
+.chk{display:flex;gap:10px;align-items:center;min-height:48px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:#9c2b1f}
+
+/* b2b */
+.b2b{background:var(--redbg);color:#fff7ea}
+.b2b h2,.b2b a{color:#fff}
+.b2b .lede{color:#f5dcc9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 14px;font-size:15px;background:rgba(255,255,255,.08)}
+
+/* faq */
+.faq{margin-top:22px;display:grid;gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+summary{cursor:pointer;list-style:none;padding:16px 52px 16px 18px;font-weight:700;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--red);transition:transform .3s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+summary:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:18px}
+details>div{padding:0 18px 16px;color:var(--mute)}
+details>div b{color:var(--ink)}
+.contact{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-weight:600}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.q p{font-weight:700;margin-bottom:10px}
+.q .opts{display:grid;gap:8px}
+.q button{min-height:44px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.q button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.q button.right{background:#2f7a3d;border-color:#2f7a3d;color:#fff;transform:scale(1.02)}
+.q button.wrong{background:color-mix(in srgb,var(--red) 14%,var(--bg));border-color:var(--red)}
+.q .why{margin:10px 0 0;font-size:15px;color:var(--mute)}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections"><div class="scroll">
+<a href="#pitch">Kya bolna hai</a><a href="#order">Online order</a><a href="#delivery">Delivery aur pickup</a><a href="#pass">Khaas Pass</a><a href="#join">Join kaise</a><a href="#custom">Custom plan</a><a href="#points">Khaas Points</a><a href="#business">Business orders</a><a href="#faq">Customer sawal</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<header class="band">
+<div class="wrap hero">
+<div>
+<div class="brand">Khaas Foods staff training</div>
+<h1>Khaas online kaise bechna hai</h1>
+<p class="lede">Is guide mein sab kuch hai: customer ko khaasfoods.pk par order karwana, sahi Khaas Pass plan suggest karna, aur unke sawalon ke jawab dena. Neeche har screen live website ki hai. Aakhir mein quiz zaroor karein.</p>
+<div class="pills">
+<span class="pill">Lahore mein delivery <b>Rs 250</b></span>
+<span class="pill">Rs 3,500 se upar <b>free delivery</b></span>
+<span class="pill">Khaas Pass <b>Rs 499</b> mahina se</span>
+</div>
+</div>
+<div class="pic"><img src="https://cdn.shopify.com/s/files/1/0953/0245/1502/files/staff-guide-hero.jpg" alt="Khaas milk, desi ghee, butter, yogurt, flavoured milk, paneer aur shredded cheese marble counter par" width="486" height="370"></div>
+</div>
+</header>
+
+<section class="band" id="pitch">
+<div class="wrap">
+<h2>30 second mein kya bolna hai</h2>
+<p class="lede">Zyada tar customers ko sirf teen baatein chahiye. Isi order mein bolein.</p>
+<div class="grid">
+<div class="card"><h3>Phone se order</h3><p>"Aap hamari har cheez khaasfoods.pk par order kar sakte hain. Lahore mein kahin bhi delivery Rs 250 hai, aur Rs 3,500 ya us se zyada ke order par delivery free hai."</p></div>
+<div class="card"><h3>Ya khud pickup, free</h3><p>"Agar aap khud lena chahein to checkout par Pickup choose karein. Order aam tor par ek ghante mein Gurumangat Road, Askari 11 ya Falcon par ready ho jata hai."</p></div>
+<div class="card"><h3>Khaas Pass se bachat</h3><p>"Agar aap mahine mein ek se zyada baar order karte hain to Khaas Pass sirf Rs 499 ka hai. Har delivery free, aur ghee, butter, paneer aur cheese par 5% off."</p></div>
+</div>
+<div class="card" style="margin-top:18px">
+<h3>Hamesha yaad rakhein</h3>
+<ul>
+<li>Customer kahe to unke apne phone par dikhayein. khaasfoods.pk kholein aur neeche wale steps follow karein.</li>
+<li>Sirf wahi price batayein jo website par hai. Pakka na ho to site check karein ya WhatsApp 0311 1556622 par poochein.</li>
+<li>Online card payment ka wada na karein. Abhi ye available nahi hai.</li>
+<li>20 Kg sizes ya regular bulk supply ka rate khud na batayein. Aise customers ko 0311 1556622 par bhejein.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="order">
+<div class="wrap">
+<h2>Customer order kaise karta hai</h2>
+<p class="lede"><b>khaasfoods.pk</b> par sirf chhe taps. Laal dot batata hai customer ko kahan tap karna hai. Kisi bhi step par tap karein, wahin chala jayega.</p>
+<div class="player" data-player="order"></div>
+</div>
+</section>
+
+<section class="band" id="delivery">
+<div class="wrap">
+<h2>Delivery ya pickup</h2>
+<p class="lede">Checkout par customer ghar delivery ke liye <b>Ship</b> ya store se lene ke liye <b>Pickup</b> choose karta hai. Kis store par kya payment chalti hai, ye yaad rakhein.</p>
+<div class="grid">
+<div class="card">
+<h3>Ghar par delivery</h3>
+<div class="big">Rs 250</div>
+<ul>
+<li>Poore Lahore mein delivery</li>
+<li>Rs 3,500 ya us se zyada ke order par <b>free</b></li>
+<li>Khaas Pass members ke liye har Lahore order par free, koi minimum nahi</li>
+<li>Payment: Cash on Delivery</li>
+</ul>
+</div>
+<div class="card">
+<h3>Store se pickup</h3>
+<div class="big">Free</div>
+<p>Aam tor par ek ghante mein ready. Customer lete waqt payment karta hai.</p>
+<div class="store"><b>Gurumangat Road, head office</b><span>246 A1, Gurumangat Road, Gulberg 3. Cash ya bank transfer. Yahan card machine nahi hai.</span><span>042 35752024 ya 0311 1556622</span></div>
+<div class="store"><b>Askari 11</b><span>Shop 8, Askari Mall, Sector B. Cash ya card.</span><span>0325 5556768</span></div>
+<div class="store"><b>Falcon Market</b><span>Falcon Market, Gulberg 3. Cash ya card.</span><span>0323 4810844</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="pass">
+<div class="wrap">
+<h2>Khaas Pass: kaunsa plan suggest karein</h2>
+<p class="lede">Fresh Khaas dairy ka ek monthly pass: subah 8 baje se pehle doodh darwaze par, free delivery aur member prices. Payment har mahine advance mein hoti hai, bank transfer se ya pehli delivery par cash. Customer jo kahe us par tap karein, sahi plan nazar aa jayega.</p>
+<div class="chooser" role="group" aria-label="Customer kya kehta hai">
+<button type="button" data-pick="0" aria-pressed="false">"Mahine mein do teen baar order karta hoon"</button>
+<button type="button" data-pick="1" aria-pressed="false">"Ghar ki saari dairy ek saath chahiye"</button>
+<button type="button" data-pick="2" aria-pressed="false">"Main apni cheezen khud chunna chahta hoon"</button>
+</div>
+<div class="tiers" id="tiers">
+<article class="tier">
+<div class="ph"><img src="https://cdn.shopify.com/s/files/1/0953/0245/1502/files/staff-guide-hero.jpg" alt="Khaas dairy range" loading="lazy"></div>
+<div class="in">
+<h3>Khaas Pass</h3>
+<div class="price">Rs 499 <small>mahina</small></div>
+<div class="hook">Do deliveries mein paisa poora</div>
+<ul>
+<li>Har Lahore order par free delivery, koi minimum nahi</li>
+<li>Ghee, butter, paneer aur har cheese par 5% off</li>
+<li>Nayi cheeses sab se pehle, aur har mahine ek members-only deal</li>
+</ul>
+<p class="for"><b>Kisko batayein:</b> jo kabhi kabhi order karta hai. <b>Bolein:</b> "Do deliveries hi Rs 500 ki ho jati hain, to pass khud hi apna kharcha nikal leta hai."</p>
+</div>
+</article>
+<article class="tier">
+<div class="ph"><img src="https://cdn.shopify.com/s/files/1/0953/0245/1502/files/staff-guide-family-photo.jpg" alt="Ek mahine ka Khaas doodh, ghee, butter, paneer, yogurt aur cheese" loading="lazy"></div>
+<div class="in">
+<h3>Khaas Pass Family</h3>
+<div class="price">Rs 14,999 <small>mahina</small></div>
+<div class="hook">Har mahine Rs 1,861 ki bachat</div>
+<ul>
+<li>Roz subah doodh, hafte mein do baar yogurt, butter, paneer aur desi ghee</li>
+<li>Extra orders par Khaas Pass ke saare fayde</li>
+<li>Kisi bhi mahine paneer ki jagah cheese le sakte hain</li>
+</ul>
+<p class="for"><b>Kisko batayein:</b> woh families jo roz doodh aur saath ghee, butter lete hain. <b>Bolein:</b> "Poore mahine ki dairy ek plan mein, aur Rs 1,861 ki bachat."</p>
+</div>
+</article>
+<article class="tier">
+<div class="ph"><img src="https://cdn.shopify.com/s/files/1/0953/0245/1502/files/staff-guide-custom-summary.jpg" alt="Custom plan builder jisme monthly total aur bachat nazar aa rahi hai" loading="lazy" style="object-position:center 62%"></div>
+<div class="in">
+<h3>Khaas Pass Custom</h3>
+<div class="price">10 se 15% <small>off, apni marzi se</small></div>
+<div class="hook">Plans Rs 3,000 mahina se shuru</div>
+<ul>
+<li>Doodh ke din aur kitne litre, khud chunein</li>
+<li>Har hafte yogurt, butter, cheese ya ghee add karein</li>
+<li>Jitna bara mahina, utna bara discount</li>
+</ul>
+<p class="for"><b>Kisko batayein:</b> jo customer apni zaroorat achhi tarah jaanta hai. <b>Bolein:</b> "Apne din aur cheezen khud chunein, jitna zyada lenge utna zyada discount."</p>
+</div>
+</article>
+</div>
+<p class="note">Abhi sirf Lahore mein. Founding members ki price 12 mahine tak wahi rahegi.</p>
+
+<div class="meter">
+<label for="spend">Custom discount kaise barhta hai: apna monthly total chunein</label>
+<input type="range" id="spend" min="3000" max="15000" step="250" value="6250">
+<div class="rungs">
+<div class="rung" data-r="0"><b>10%</b><span>Rs 6,500 tak</span></div>
+<div class="rung" data-r="1"><b>12%</b><span>Rs 6,500 se upar</span></div>
+<div class="rung" data-r="2"><b>15%</b><span>Rs 10,000 se</span></div>
+</div>
+<p class="out" id="spendOut">Rs 6,250 mahina par extras par <b>10% off</b>.</p>
+<p class="note">Fresh milk par 8% tak off. Asal total plan builder mein live nazar aata hai.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="join">
+<div class="wrap">
+<h2>Join karna ek minute ka kaam</h2>
+<p class="lede">Customer site ke neeche wali bar mein <b>Pass</b> par tap karta hai, plan chunta hai, apni details dalta hai aur checkout par confirm karta hai. Confirmation WhatsApp par aati hai.</p>
+<div class="player" data-player="join"></div>
+</div>
+</section>
+
+<section class="band alt" id="custom">
+<div class="wrap">
+<h2>Custom plan banana</h2>
+<p class="lede">Customer Custom card par <b>Build your plan</b> tap karta hai. Total aur bachat saath saath update hoti hai, is liye dikhana aasaan hai.</p>
+<div class="player" data-player="custom"></div>
+</div>
+</section>
+
+<section class="band" id="points">
+<div class="wrap">
+<h2>Khaas Points</h2>
+<p class="lede">Har order par points milte hain, aur har reward asli Khaas product hai jo customer ke agle order ke saath aata hai. Balance dekhne ke liye customer site par sign in ya account banata hai. Calculator chala kar dekhein taake aap samjha sakein.</p>
+<div class="earn">
+<div><b>10 points</b>har Rs 100 kharch par</div>
+<div><b>1.5x points</b>Khaas Pass member hone tak har order par</div>
+<div><b>1,200 points</b>Pass join karne wale din, yani pehla reward free</div>
+<div><b>2,500 points</b>aapko aur dost ko, jab dost Pass join kare</div>
+</div>
+<div class="calc">
+<div><label for="amt">Order total (Rs)</label><input type="number" id="amt" inputmode="numeric" min="0" step="50" value="3000"></div>
+<label class="chk" for="mem"><input type="checkbox" id="mem"> Customer Khaas Pass member hai</label>
+<div><div class="res" id="pts">300 points</div><span class="note" id="ptsNote">is order par</span></div>
+</div>
+<h3 style="margin-top:34px">Points kis cheez par lag sakte hain</h3>
+<div class="rw" id="rewards"></div>
+<p class="note">Points us raqam par milte hain jo customer pay karta hai, delivery charges par nahi. Lagatar 3 mahine Pass par rehne se 1,500 bonus points. 12 mahine mein kam az kam ek order ho to points active rehte hain. Points ka cash nahi milta.</p>
+</div>
+</section>
+
+<section class="band b2b" id="business">
+<div class="wrap">
+<h2>Jab café, restaurant ya shop poochay</h2>
+<p class="lede">Business customers neeche wale bare sizes website par listed price par order kar sakte hain. Regular supply ya 20 Kg rate ke liye unka naam aur number lein aur WhatsApp 0311 1556622 par bhej dein. Wholesale rate khud na batayein.</p>
+<div class="chips">
+<span>Pure Butter 1 Kg aur 20 Kg</span><span>Desi Ghee 20 Kg, rate call par</span><span>Mozzarella 2 Kg</span><span>Mozzarella Block 2 Kg</span><span>Cheddar 2 Kg</span><span>Shredded ya diced 1 aur 2 Kg</span><span>Cheese Slices 1 Kg</span><span>Paneer 1 Kg</span><span>Burrata 1 Kg</span><span>Cream Cheese 1 Kg</span>
+</div>
+<p style="margin-top:20px">Bulk ke liye: WhatsApp <b>0311 1556622</b> ya email <b>info@khaasfoods.pk</b></p>
+</div>
+</section>
+
+<section class="band" id="faq">
+<div class="wrap">
+<h2>Customer ke sawal aur jawab</h2>
+<div class="faq">
+<details><summary>"Card se payment ho sakti hai?"</summary><div>Online abhi nahi. Checkout par customer <b>Cash on Delivery</b> ya <b>Pay on Pickup</b> choose kare. Askari 11 aur Falcon par pickup ke waqt card chalta hai. Gurumangat Road par card machine nahi, wahan cash ya bank transfer.</div></details>
+<details><summary>"Delivery kahan kahan hoti hai?"</summary><div>Poore Lahore mein. Khaas Pass bhi abhi sirf Lahore ke liye hai.</div></details>
+<details><summary>"Delivery kitne ki hai?"</summary><div>Har order par <b>Rs 250</b>, aur Rs 3,500 ya us se zyada ke order par <b>free</b>. Khaas Pass members ke liye har Lahore order par free, koi minimum nahi.</div></details>
+<details><summary>"Payment kaise karni hai?"</summary><div>Ghar delivery ke liye <b>Cash on Delivery</b>. Pickup ke liye <b>Pay on Pickup</b>: Askari 11 aur Falcon par cash ya card, Gurumangat Road par cash ya bank transfer. Khaas Pass har mahine advance mein, bank transfer se ya pehli delivery par cash.</div></details>
+<details><summary>"Main khud order le sakta hoon?"</summary><div>Ji haan. Checkout par <b>Pickup</b> aur store chunein. Order aam tor par ek ghante mein ready hota hai, aur pickup free hai.</div></details>
+<details><summary>"Kaise pata chalega order ho gaya?"</summary><div>Checkout par jo email ya phone number dala ho, confirmation wahan aati hai. Khaas Pass ki confirmation WhatsApp par bhi aati hai.</div></details>
+<details><summary>"Khaas Pass ka doodh kab aata hai?"</summary><div>Delivery wale dinon mein subah 8 baje se pehle darwaze par.</div></details>
+<details><summary>"Plan rok sakte hain, din skip ya change kar sakte hain?"</summary><div>Custom plan mein kisi bhi din ka pause ya skip WhatsApp par ho jata hai, aur plan har mahine badla ja sakta hai. Kisi bhi plan ke liye <b>0311 1556622</b> par message karein.</div></details>
+<details><summary>"Family pass mein cheezen badal sakte hain?"</summary><div>Kisi bhi mahine paneer ki jagah cheese le sakte hain.</div></details>
+<details><summary>"Pass ki price barh jayegi?"</summary><div>Founding members ki price 12 mahine tak wahi rahegi.</div></details>
+<details><summary>"Apne Khaas Points kaise dekhoon aur use karoon?"</summary><div>khaasfoods.pk par sign in ya account banayein, points wahan nazar aate hain. Rewards asli Khaas products hain jo agle order ke saath aate hain.</div></details>
+<details><summary>"Khaas ka doodh kahan se aata hai?"</summary><div>Kasur ke paas hamari apni dairy se. Hamara doodh Australian gaayon ka hai aur hamari apni farm par seal pack hota hai.</div></details>
+<details><summary>Jab aapko jawab na pata ho</summary><div>Andaza na lagayein. khaasfoods.pk check karein, ya WhatsApp <b>0311 1556622</b> par poochein. Customer website par <b>Chat</b> bhi tap kar sakta hai.</div></details>
+</div>
+<div class="contact"><span>WhatsApp 0311 1556622</span><span>info@khaasfoods.pk</span><span>khaasfoods.pk</span></div>
+</div>
+</section>
+
+<section class="band alt" id="quiz">
+<div class="wrap">
+<h2>Chhota sa quiz</h2>
+<p class="lede">Har sawal ka jawab chunein. Foran pata chal jayega sahi hai ya nahi.</p>
+<div id="quizBox" class="faq"></div>
+<p class="out" id="score" aria-live="polite"></p>
+<div class="ctrl" style="justify-content:flex-start"><button type="button" id="quizReset">Dobara shuru karein</button></div>
+</div>
+</section>
+
+<footer>Khaas Foods staff training, Lahore. Prices aur plans khaasfoods.pk ke mutabiq, 18 December 2026. Sirf staff ke liye.</footer>
+
+<script>
+{
+const flows={
+order:[
+["home-hero","Site kholein","Neeche wali bar mein Shop, ya Shop fresh dairy par tap.",28.8,96.7],
+["shop","Products dekhein","Category chunein ya poori range scroll karein. Product par tap karein.",73.7,64],
+["product-options","Size aur quantity","Weight aur type chunein, phir Add to cart.",65,55.9],
+["cart","Cart check karein","Quantity badlein ya item hatayein, phir Check out.",61.7,95.3],
+["checkout-ship","Delivery ya pickup","Ship se ghar par Rs 250 mein. Pickup free hai.",74,40.2],
+["checkout-pickup","Payment aur confirm","Cash on Delivery ya Pay on Pickup chunein, phir Complete order.",7.8,77.8]],
+join:[
+["pass-hero","Khaas Pass kholein","Neeche bar mein Pass, phir See the plans.",19.3,85.1],
+["plan-pass","Plan chunein","Khaas Pass, Family aur Custom mein swipe karein, phir Join.",41,78.2],
+["join-dialog","Details dalein","Naam, Lahore ka area, ghar aur gali, aur start date. Phir Continue to checkout.",49.8,76],
+["checkout-ship","Checkout par confirm","Delivery details dal kar confirm karein. Confirmation WhatsApp par aati hai.",null,null]],
+custom:[
+["custom-top","Doodh","Delivery ke din chunein aur roz subah kitne litre.",12,60.2],
+["custom-extras","Weekly extras","Yogurt, butter, ghee, paneer ya cheese add karein. Hafte mein ek din doodh ke saath aate hain.",38,44.9],
+["custom-summary","Total dekhein","Monthly price aur bachat live update hoti hai. Continue to checkout, ya plan PDF mein save.",49,93]]
+};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const players=[];
+document.querySelectorAll("[data-player]").forEach(root=>{
+  const f=flows[root.dataset.player];
+  root.innerHTML=`<div><div class="phone"><div class="screen">${f.map((s,i)=>`<img src="https://cdn.shopify.com/s/files/1/0953/0245/1502/files/staff-guide-${s[0]}.jpg" alt="${s[1]} screen, khaasfoods.pk" ${i?'loading="lazy"':''}>`).join("")}<div class="tap"></div></div></div><div class="bar"><i></i></div><div class="ctrl"><button type="button" data-a="prev" aria-label="Pichla step">Peeche</button><button type="button" data-a="play">Rokein</button><button type="button" data-a="next" aria-label="Agla step">Aage</button></div></div><ol class="steps">${f.map(s=>`<li><button type="button"><div><b>${s[1]}</b><span>${s[2]}</span></div></button></li>`).join("")}</ol>`;
+  const imgs=root.querySelectorAll(".screen img"),lis=root.querySelectorAll(".steps li"),tap=root.querySelector(".tap"),bar=root.querySelector(".bar i"),pb=root.querySelector('[data-a=play]');
+  const p={i:0,on:!reduce,t:0};
+  const show=i=>{p.i=(i+f.length)%f.length;imgs.forEach((m,k)=>m.classList.toggle("on",k===p.i));lis.forEach((l,k)=>l.classList.toggle("on",k===p.i));const has=f[p.i][3]!=null;tap.style.opacity=has?1:0;if(has){tap.style.left=f[p.i][3]+"%";tap.style.top=f[p.i][4]+"%"}p.t=0;bar.style.width=((p.i+1)/f.length*100)+"%"};
+  lis.forEach((l,k)=>l.querySelector("button").addEventListener("click",()=>{show(k);stop()}));
+  const stop=()=>{p.on=false;pb.textContent="Chalayein"};
+  root.querySelector('[data-a=prev]').addEventListener("click",()=>{show(p.i-1);stop()});
+  root.querySelector('[data-a=next]').addEventListener("click",()=>{show(p.i+1);stop()});
+  pb.addEventListener("click",()=>{p.on=!p.on;pb.textContent=p.on?"Rokein":"Chalayein"});
+  if(reduce)pb.textContent="Chalayein";
+  show(0);p.show=show;players.push(p);
+});
+setInterval(()=>players.forEach(p=>{if(p.on)p.show(p.i+1)}),3600);
+
+const tiers=[...document.querySelectorAll("#tiers .tier")],picks=[...document.querySelectorAll("[data-pick]")];
+picks.forEach(b=>b.addEventListener("click",()=>{const k=+b.dataset.pick;picks.forEach(x=>x.setAttribute("aria-pressed",x===b));tiers.forEach((t,j)=>t.classList.toggle("pick",j===k));tiers[k].scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest",inline:"nearest"})}));
+
+const fmt=n=>n.toLocaleString("en-US");
+const sp=document.getElementById("spend"),out=document.getElementById("spendOut"),rungs=[...document.querySelectorAll(".rung")];
+const upd=()=>{const v=+sp.value,r=v>=10000?2:v>6500?1:0;rungs.forEach((x,j)=>x.classList.toggle("on",j===r));out.innerHTML=`Rs ${fmt(v)} mahina par extras par <b>${[10,12,15][r]}% off</b>.`};
+sp.addEventListener("input",upd);upd();
+
+const rewards=[["Koi bhi flavoured milk",1200,120],["Fresh Yogurt",2500,270],["Pure Butter",5000,550],["Khaas Khatai",7000,750],["Pure Desi Ghee",25000,2700]];
+document.getElementById("rewards").innerHTML=rewards.map((r,i)=>`<div class="row"><div class="lab"><b>${r[0]}</b><span>Qeemat Rs ${fmt(r[2])}</span></div><div class="track"><div class="fill" style="--w:${Math.max(24,r[1]/25000*100)}%;animation-delay:${i*.12}s">${fmt(r[1])}</div></div></div>`).join("");
+
+const amt=document.getElementById("amt"),mem=document.getElementById("mem"),pts=document.getElementById("pts"),pn=document.getElementById("ptsNote");
+const calc=()=>{const a=Math.max(0,+amt.value||0);let n=Math.floor(a/100)*10;if(mem.checked)n=Math.floor(n*1.5);pts.textContent=fmt(n)+" points";const nx=rewards.find(r=>r[1]>n);pn.textContent=nx?`is order par. Agla reward: ${nx[0]}, ${fmt(nx[1])} points par`:"is order par"};
+amt.addEventListener("input",calc);mem.addEventListener("change",calc);calc();
+
+const Q=[
+["Customer ka ghar delivery ka order Rs 2,800 ka hai. Delivery kitne ki hogi?",["Free","Rs 250","Rs 500"],1,"Free delivery sirf Rs 3,500 se hai. Khaas Pass members ki delivery hamesha free hai."],
+["Customer pickup par card se pay karna chahta hai. Kahan se pickup kare?",["Gurumangat Road","Askari 11 ya Falcon","Koi bhi store"],1,"Gurumangat Road par card machine nahi. Wahan cash ya bank transfer chalta hai."],
+["Customer mahine mein do baar order karta hai. Kaunsa plan batayein?",["Khaas Pass, Rs 499","Khaas Pass Family","Koi plan nahi"],0,"Do deliveries Rs 500 ki hain, to Rs 499 ka pass khud apna kharcha nikal leta hai."],
+["Khaas Pass member ko Rs 3,000 ke order par kitne points milenge?",["300","450","3,000"],1,"Har Rs 100 par 10 points yani 300, aur members ko 1.5x, to 450."],
+["Ek café har hafte 20 Kg butter ka rate poochta hai. Aap kya karenge?",["Website ka rate bata dein","Apni taraf se discount dein","0311 1556622 par bhej dein"],2,"Regular supply aur 20 Kg rate WhatsApp 0311 1556622 par handle hote hain."],
+["Khaas Pass Custom mein extras par sab se bara discount kitna hai?",["10%","12%","15%"],2,"Rs 10,000 mahina se 15%. Fresh milk par 8% tak off."]];
+const qb=document.getElementById("quizBox"),sc=document.getElementById("score");
+const buildQ=()=>{qb.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button type="button" id="q${i}o${j}" data-q="${i}" data-o="${j}">${o}</button>`).join("")}</div><p class="why" hidden></p></div>`).join("");sc.textContent=""};
+const done={};
+qb.addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;const i=+b.dataset.q;if(i in done)return;const o=+b.dataset.o,q=Q[i],box=b.closest(".q");done[i]=o===q[2];box.querySelectorAll("button").forEach((x,j)=>{if(j===q[2])x.classList.add("right");else if(x===b)x.classList.add("wrong")});const w=box.querySelector(".why");w.hidden=false;w.textContent=(done[i]?"Sahi. ":"Ghalat. ")+q[3];const n=Object.keys(done).length;if(n===Q.length){const r=Object.values(done).filter(Boolean).length;sc.innerHTML=`Aap ke <b>${Q.length} mein se ${r}</b> sahi.${r===Q.length?" Aap tayyar hain.":" Upar wale hisse dobara parhein aur phir koshish karein."}`}});
+document.getElementById("quizReset").addEventListener("click",()=>{for(const k in done)delete done[k];buildQ()});
+buildQ();
+}
+</script>
+</body>
+</html>
