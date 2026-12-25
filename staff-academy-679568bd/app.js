@@ -7,6 +7,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
 S.mods = S.mods || {}; S.lang = S.lang || "en"; S.ck = S.ck || {};
+/* Dec 25 2026: Asad cleared all training results so everyone starts again; reset progress on phones once, keep the sign-up and documents */
+if (S.reset !== 1) { if (S.sign && Object.keys(S.mods).length) S.resetNote = 1; S.mods = {}; S.out = []; S.bf = 1; S.reset = 1; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const L = (en, ur) => S.lang === "ur" && ur ? ur : en;
 const T = a => Array.isArray(a) ? L(a[0], a[1]) : a;
@@ -247,6 +249,7 @@ function home() {
     ${nextId ? `<a class="btn main" href="#m/${nextId}/learn">${prog(nextId) > 0 ? L("Continue","Jaari rakhein") : L("Start","Shuru karein")}: ${T(byId(nextId).n)}</a>` : `<a class="btn main" href="#cert">${L("See my certificate","Mera certificate")}</a>`}
    </div>${seal()}</div></section>
   <div class="wrap">
+   ${S.resetNote ? `<p class="flag" style="margin-top:20px"><b>${L("Fresh start:","Naye sire se:")}</b>${L("Training results were cleared on 25 December, so everyone takes every station again. Your sign-up and documents are still saved.","25 December ko training results saaf kar diye gaye, is liye sab har station dobara karein ge. Aap ka sign-up aur documents mehfooz hain.")}</p>` : ""}
    ${DOCS.some(d => !(S.docs || {})[d[0]]) ? `<p class="flag" style="margin-top:20px"><b>${L("Documents:","Documents:")}</b>${L(`${DOCS.filter(d => (S.docs || {})[d[0]]).length} of 3 uploaded.`, `3 mein se ${DOCS.filter(d => (S.docs || {})[d[0]]).length} upload.`)} <a href="#docs">${L("Upload the rest","Baqi upload karein")}</a></p>` : ""}
    <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="${L("Quick find: oven, float, allergy, matcha…","Dhoondein: oven, float, allergy, matcha…")}" aria-label="${L("Search the training","Training mein dhoondein")}" autocomplete="off"></div>
