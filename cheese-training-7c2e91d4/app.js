@@ -5,6 +5,8 @@ const blank = {lang:"en", sign:null, learned:[], fam:false, ladder:0, sort:0, ma
 let S = Object.assign({}, blank);
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) S = Object.assign({}, blank, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+/* Dec 25 2026: training results were cleared, so the final quiz is taken again once and goes to the staff register */
+if (S.reset !== 1) { S.quiz = 0; S.out = []; S.qtries = 0; S.reset = 1; save(); }
 window.claude?.hot?.snapshot?.(() => S);
 
 const $ = s => document.querySelector(s);
@@ -359,6 +361,7 @@ quiz() {
 
 /* ---------- cheese quiz results to the staff register (only when this phone is signed up in the staff academy) ---------- */
 const SHEET = "https://script.google.com/macros/s/AKfycbzW6vOO_mt7eeUuFTiOqwhuBHdi9Vg50h5eFgX8e1ZSEv1ulkLwvVOEnA_QWE334LNwLg/exec";
+const academyState = () => { try { return JSON.parse(localStorage.getItem("rga-v1") || "{}") || {}; } catch (e) { return {}; } };
 const academy = () => { try { const a = JSON.parse(localStorage.getItem("rga-v1") || "{}"); return a && a.sign && a.sign.code ? a.sign : null; } catch (e) { return null; } };
 let flushing = false;
 function flush() {
@@ -366,12 +369,19 @@ function flush() {
   flushing = true; const r = S.out[0];
   fetch(SHEET, {method: "POST", body: new URLSearchParams(r.p)}).then(x => x.text()).then(t => { flushing = false; t = t.trim(); if (t === "ok" || t === "no") { S.out = S.out.filter(x => x.key !== r.key); save(); if (t === "ok") flush(); } }, () => { flushing = false; });
 }
-const REPORT = false; /* switched on once the register script takes cheese results */
+const REPORT = true;
+/* when cheese is on this person's academy path, send their path progress too */
+function pathNow() {
+  const a = academyState(), P = a.pathInfo || [];
+  if (!P.some(x => x[0] === "cheese")) return {};
+  const ok = P.filter(([id]) => id === "cheese" ? S.quiz >= 10 : !!(a.mods && a.mods[id] && a.mods[id].quiz && a.mods[id].quiz.pass));
+  return {path: P.length, done: ok.length, passed: ok.map(x => x[1]).join(", ")};
+}
 function report(score, list, wrong) {
   const a = academy(); if (!REPORT || !a) return;
   const at = new Date().toISOString(), qt = q => q.q[0];
   S.qtries = (S.qtries || 0) + 1; S.out = S.out || [];
-  S.out.push({key: "cheese|" + at, p: {kind: "progress", code: a.code, name: a.name, role: a.role, station: "Cheese knowledge", mod: "cheese", score, total: list.length, pass: score >= 10 ? "yes" : "no", wrong: wrong.map(qt).join(" | "), asked: list.map(qt).join(" | "), tries: S.qtries, at: new Date(at).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}), atiso: at}});
+  S.out.push({key: "cheese|" + at, p: {kind: "progress", code: a.code, name: a.name, role: a.role, station: "Cheese knowledge", mod: "cheese", score, total: list.length, pass: score >= 10 ? "yes" : "no", wrong: wrong.map(qt).join(" | "), asked: list.map(qt).join(" | "), tries: S.qtries, ...pathNow(), at: new Date(at).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}), atiso: at}});
   save(); flush();
 }
 setTimeout(flush, 1500);

@@ -17,7 +17,11 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 const CHEESE_URL = "/cheese-training-7c2e91d4/";
 const ALL = MODS;
 const OLDROLE = {"Cheese station": "Island counter (bakery, ice cream, cheese)", "Island counter (bakery, ice cream)": "Island counter (bakery, ice cream, cheese)"};
-const byId = id => ALL.find(m => m.id === id);
+/* Cheese knowledge lives on its own page (Asad, Dec 20); for the island counter it is a required station on the path (Asad, Dec 25) */
+const CHEESE_MOD = {id: "cheese", ext: true, n: ["Cheese knowledge", "Cheese knowledge"], who: ["Island counter. Opens on its own page", "Island counter. Alag page par khulta hai"], st: "wheel", cards: [], seq: [], sc: [], quiz: []};
+const cheeseS = () => { try { return JSON.parse(localStorage.getItem("kcs-v1") || "{}") || {}; } catch (e) { return {}; } };
+const byId = id => id === "cheese" ? CHEESE_MOD : ALL.find(m => m.id === id);
+const goto = id => id === "cheese" ? CHEESE_URL : `#m/${id}/learn`;
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const MS = id => (S.mods[id] = S.mods[id] || {known: [], seq: [], sc: {}, quiz: null});
 const seal = (cls = "seal") => `<img class="${cls} lt" src="${IM("seal-light")}" alt="Café Reganée seal" width="720" height="549"><img class="${cls} dk" src="${IM("seal-dark")}" alt="" width="720" height="549">`;
@@ -29,11 +33,12 @@ let openCard = null;
 
 /* ---------- progress ---------- */
 function prog(id) {
+  if (id === "cheese") { const c = cheeseS(); return [c.fam, (c.learned || []).length >= 20, (c.ladder || 0) >= 2, (c.sort || 0) >= 6, c.pitch, c.care, (c.match || 0) >= 8, (c.quiz || 0) >= 10].filter(Boolean).length / 8; }
   const m = byId(id);
   const s = MS(id);
   return Math.min(1, s.known.length / m.cards.length * .25 + (s.std ? .1 : 0) + s.seq.length / m.seq.length * .1 + Object.keys(s.sc).length / m.sc.length * .2 + (s.quiz && s.quiz.pass ? .35 : 0));
 }
-const passed = id => !!(S.mods[id] && S.mods[id].quiz && S.mods[id].quiz.pass);
+const passed = id => id === "cheese" ? (cheeseS().quiz || 0) >= 10 : !!(S.mods[id] && S.mods[id].quiz && S.mods[id].quiz.pass);
 const path = () => (S.sign && (ROLES[S.sign.role] || ROLES[OLDROLE[S.sign.role]])) || ["core", "service"];
 const isSup = () => S.sign && S.sign.role === "Floor supervisor";
 const tabDone = (m, k) => { const s = MS(m.id); return k === "learn" ? s.known.length === m.cards.length : k === "std" ? !!s.std : k === "steps" ? s.seq.length === m.seq.length : k === "live" ? Object.keys(s.sc).length === m.sc.length : k === "check" ? passed(m.id) : false; };
@@ -233,12 +238,13 @@ function head(m, tab) {
 /* ---------- home ---------- */
 function qod() {
   const P = path(), d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
-  const pool = P.flatMap(id => byId(id).quiz.map(q => ({...q, m: byId(id)})));
+  const pool = P.filter(id => id !== "cheese").flatMap(id => byId(id).quiz.map(q => ({...q, m: byId(id)})));
   return pool[seed % pool.length];
 }
 function home() {
   head(null);
   const s = S.sign, P = path(), done = P.filter(passed).length, nextId = P.find(id => !passed(id));
+  S.pathInfo = P.map(id => [id, byId(id).n[0]]); save();
   const q = qod();
   $("#view").innerHTML = `
   <section class="band"><div class="wrap"><div>
@@ -246,7 +252,7 @@ function home() {
     <h1>${L("Hello","Salaam")} ${esc((s.name || "").split(" ")[0])}.</h1>
     <p class="lede">${L(`You're training as <b>${esc(s.role)}</b>. Pass each station on your path, in order, to earn your Café Reganée certificate.`,`Aap <b>${esc(s.role)}</b> ki training kar rahe hain. Apne raaste ka har station tarteeb se pass karein aur Café Reganée certificate hasil karein.`)}</p>
     <div class="meter"><span>${done} / ${P.length} ${L("passed","pass")}</span><span class="bar2"><i style="width:${P.length ? done / P.length * 100 : 0}%"></i></span></div>
-    ${nextId ? `<a class="btn main" href="#m/${nextId}/learn">${prog(nextId) > 0 ? L("Continue","Jaari rakhein") : L("Start","Shuru karein")}: ${T(byId(nextId).n)}</a>` : `<a class="btn main" href="#cert">${L("See my certificate","Mera certificate")}</a>`}
+    ${nextId ? `<a class="btn main" href="${goto(nextId)}">${prog(nextId) > 0 ? L("Continue","Jaari rakhein") : L("Start","Shuru karein")}: ${T(byId(nextId).n)}</a>` : `<a class="btn main" href="#cert">${L("See my certificate","Mera certificate")}</a>`}
    </div>${seal()}</div></section>
   <div class="wrap">
    ${S.resetNote ? `<p class="flag" style="margin-top:20px"><b>${L("Fresh start:","Naye sire se:")}</b>${L("Training results were cleared on 25 December, so everyone takes every station again. Your sign-up and documents are still saved.","25 December ko training results saaf kar diye gaye, is liye sab har station dobara karein ge. Aap ka sign-up aur documents mehfooz hain.")}</p>` : ""}
@@ -256,7 +262,7 @@ function home() {
    <div class="hits" id="hits"></div>
    <h2>${L("Your path","Aap ka raasta")}</h2>
    <ol class="journey">${P.map(id => { const m = byId(id), pc = Math.round(prog(id) * 100), dn = passed(id), nx = id === nextId;
-     return `<li><a class="${dn ? "dn" : ""} ${nx ? "nx" : ""}" href="#m/${id}/learn"><b>${T(m.n)}</b><span class="who">${T(m.who)}</span><span class="st">${dn ? L("Passed","Pass") : nx ? L("Up next","Agla") : pc ? pc + "%" : ""}</span><span class="mb"><i style="width:${pc}%"></i></span></a></li>`; }).join("")}</ol>
+     return `<li><a class="${dn ? "dn" : ""} ${nx ? "nx" : ""}" href="${goto(id)}"><b>${T(m.n)}</b><span class="who">${T(m.who)}</span><span class="st">${dn ? L("Passed","Pass") : nx ? L("Up next","Agla") : pc ? pc + "%" : ""}</span><span class="mb"><i style="width:${pc}%"></i></span></a></li>`; }).join("")}</ol>
    ${isSup() ? `<h2>${L("Supervisor tools","Supervisor tools")}</h2><div class="tools">
      <a class="tool" href="#checks"><b>${L("Shift checklists","Shift checklists")}</b><span>${L("Opening, rounds, closing and handover. Ticks clear each day.","Opening, rounds, closing aur handover. Har din naye sire se.")}</span></a>
      <a class="tool" href="#spot"><b>${L("Spot check","Spot check")}</b><span>${L("Five quick questions to test a team member at their station.","Team member ko station par paanch sawal.")}</span></a></div>` : ""}
@@ -431,7 +437,7 @@ function cert(m, r, n) {
   return `<div class="cert">${seal()}<p class="small">${L("Station passed","Station pass")}</p>
    <h3>${T(m.n)}</h3><p><b>${esc(s.name)}</b> · ${r}/${n}</p><p class="small">${new Date().toLocaleDateString("en-PK", {day:"numeric", month:"long", year:"numeric"})} · ${esc(s.code)}</p>
    <img class="orn" src="${IM("orn-copper")}" alt="" width="507" height="34">
-   <p>${nx ? `<a class="btn main" href="#m/${nx}/learn">${L("Next station","Agla station")}: ${T(byId(nx).n)}</a>` : `<a class="btn main" href="#cert">${L("See my certificate","Mera certificate")}</a>`}<a class="btn" href="#home">${L("Home","Home")}</a></p></div>`;
+   <p>${nx ? `<a class="btn main" href="${goto(nx)}">${L("Next station","Agla station")}: ${T(byId(nx).n)}</a>` : `<a class="btn main" href="#cert">${L("See my certificate","Mera certificate")}</a>`}<a class="btn" href="#home">${L("Home","Home")}</a></p></div>`;
 }
 function bigCert() {
   head(null);
@@ -484,6 +490,7 @@ function route() {
   if (!S.sign) { gate(); return; }
   if (!$("#gate").hidden) return;
   const h = (location.hash || "#home").slice(1).split("/"), v = $("#view");
+  if (h[0] === "m" && h[1] === "cheese") { location.href = CHEESE_URL; return; }
   if (h[0] === "m" && byId(h[1])) {
     const m = byId(h[1]), tab = TABS.some(t => t[0] === h[2]) ? h[2] : "learn";
     head(m, tab);
